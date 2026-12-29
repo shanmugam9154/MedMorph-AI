@@ -1,11 +1,14 @@
 import type { AnalysisHistoryEntry } from '../types/medical';
 
-const STORAGE_KEY = 'medmorph_ai_analysis_history_v1';
+const STORAGE_KEY = 'anatox_ai_analysis_history_v1';
+const LEGACY_STORAGE_KEY = 'medmorph_ai_analysis_history_v1';
 const MAX_ENTRIES = 24;
 
 export function loadHistory(): AnalysisHistoryEntry[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -50,6 +53,7 @@ export function removeHistoryEntry(id: string): AnalysisHistoryEntry[] {
 export function clearAllHistory(): void {
   try {
     window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }

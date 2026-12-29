@@ -1,1 +1,1 @@
-{"name":"MedMorph AI","description":"AI-powered medical image validation, diagnostic insight synthesis, DICOM parsing, and interactive 3D anatomical visualization platform.","requestFramePermissions":["camera"],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
+{"name":"ANATOX AI","description":"AI-powered medical image validation, diagnostic insight synthesis, DICOM parsing, and interactive 3D anatomical visualization platform.","requestFramePermissions":["camera"],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
