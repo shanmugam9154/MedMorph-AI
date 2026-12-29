@@ -1,0 +1,56 @@
+services:
+  anatox-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: anatox
+      POSTGRES_USER: anatox
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    volumes:
+      - anatox_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anatox -d anatox"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  anatox-ml-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_ML: ${INSTALL_ML:-true}
+        TORCH_INDEX: ${TORCH_INDEX:-cpu}
+    restart: unless-stopped
+    ports:
+      - "${FASTAPI_PORT:-8000}:8000"
+    environment:
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DATABASE_URL: postgresql+psycopg2://anatox:${POSTGRES_PASSWORD:-change-me-local-only}@anatox-db:5432/anatox
+      FRACATLAS_WEIGHTS_PATH: ${FRACATLAS_WEIGHTS_PATH:-}
+      US_KIDNEY_WEIGHTS_PATH: ${US_KIDNEY_WEIGHTS_PATH:-}
+      ANATOX_FORCE_CPU: ${ANATOX_FORCE_CPU:-false}
+    volumes:
+      - anatox_models:/models
+    depends_on:
+      anatox-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    # Uncomment below on NVIDIA hosts with nvidia-container-toolkit and TORCH_INDEX=cu121:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  anatox_pgdata:
+  anatox_models:
